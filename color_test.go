@@ -136,8 +136,6 @@ func TestSectionColorsMatchWhateverCaseTheHeadingUses(t *testing.T) {
 }
 
 func TestAppSpecificSectionsRotateSoNeighborsDiffer(t *testing.T) {
-	// A single fallback color rendered a screen whose headings were all
-	// app-specific entirely monochrome.
 	var rotated []string
 	for i := range 4 {
 		rotated = append(rotated, SectionColor("Whatever", i))

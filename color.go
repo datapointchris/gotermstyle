@@ -55,8 +55,8 @@ var fixedSections = map[string]string{
 }
 
 // rotatingSections color the headings a tool invents for itself. They rotate
-// by position so neighbors differ; a single fallback rendered a screen whose
-// sections were all app-specific entirely monochrome.
+// by position so neighboring headings differ, even on a screen where every
+// heading is the tool's own.
 var rotatingSections = []string{CodeGreen, CodeBlue, CodeWhite}
 
 // SectionColor is the code a section heading renders in, by name first and by
