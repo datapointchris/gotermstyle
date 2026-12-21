@@ -82,9 +82,11 @@ for a caller who knows it is wrong. A CI log that renders escapes is one case.
 A pager run with `-R` is another. `NO_COLOR` still wins, because it is the
 user's preference and `FORCE_COLOR` only corrects the detection.
 
-A writer that is not an `*os.File`, such as a `bytes.Buffer`, never gets color
-from `New`. A test that asserts on the codes builds its own palette:
-`gotermstyle.NewWith(&buf, gotermstyle.NewPalette(true))`.
+A writer that is not an `*os.File`, such as a `bytes.Buffer`, gets no color
+from `New` unless `FORCE_COLOR` is set. A test that asserts on the codes or on
+their absence builds its own palette, so the environment cannot change it:
+`gotermstyle.NewWith(&buf, gotermstyle.NewPalette(true))` or
+`NewPalette(false)`.
 
 `go doc -all github.com/datapointchris/gotermstyle` prints the whole API. Run
 it inside a module that requires the package.
