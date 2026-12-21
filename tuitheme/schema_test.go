@@ -73,6 +73,9 @@ func TestTheSchemaAndTheReaderAgreeOnEveryGroupRoleAndColor(t *testing.T) {
 	for _, f := range reflect.VisibleFields(reflect.TypeFor[styleObject]()) {
 		fields = append(fields, f.Tag.Get("json"))
 	}
+	for _, attr := range attributes {
+		fields = append(fields, attr.name)
+	}
 	slices.Sort(fields)
 	if want := slices.Sorted(maps.Keys(schema.Definitions.Style.Properties)); !slices.Equal(fields, want) {
 		t.Errorf("the reader reads style fields %v, the schema declares %v", fields, want)

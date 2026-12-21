@@ -85,7 +85,7 @@ func (c Color) sgr(base int) string {
 	return ""
 }
 
-// Style is what one role draws in.
+// Style is what one role draws in. Each bool is one of the attributes below.
 type Style struct {
 	Fg, Bg        Color
 	Bold          bool
@@ -95,17 +95,33 @@ type Style struct {
 	Dim           bool
 }
 
+// attribute is one on-or-off effect a style sets: the key a style object
+// names it by, its SGR parameter, and the Style field that holds it.
+type attribute struct {
+	name  string
+	sgr   string
+	field func(*Style) *bool
+}
+
+// attributes is every on-or-off effect a style sets, in the order Code writes
+// them. The theme file reads each by its name, and Code writes each by its
+// parameter.
+var attributes = []attribute{
+	{"bold", "1", func(s *Style) *bool { return &s.Bold }},
+	{"dim", "2", func(s *Style) *bool { return &s.Dim }},
+	{"italic", "3", func(s *Style) *bool { return &s.Italic }},
+	{"underline", "4", func(s *Style) *bool { return &s.Underline }},
+	{"strikethrough", "9", func(s *Style) *bool { return &s.Strikethrough }},
+}
+
 // Code is the style as one SGR sequence, for gotermstyle.Palette.Paint. It
 // opens with a reset, as the house palette's codes do, so it replaces whatever
 // came before. A style that sets nothing is "", which Paint leaves unpainted.
 func (s Style) Code() string {
 	var params []string
-	for _, attr := range []struct {
-		on   bool
-		code string
-	}{{s.Bold, "1"}, {s.Dim, "2"}, {s.Italic, "3"}, {s.Underline, "4"}, {s.Strikethrough, "9"}} {
-		if attr.on {
-			params = append(params, attr.code)
+	for _, attr := range attributes {
+		if *attr.field(&s) {
+			params = append(params, attr.sgr)
 		}
 	}
 	if fg := s.Fg.sgr(30); fg != "" {

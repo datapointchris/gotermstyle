@@ -150,16 +150,12 @@ func lookup(roles map[string]Style, role string) (Style, bool) {
 	return Style{}, false
 }
 
-// styleObject is a value's object form. Fields it does not name are ignored,
-// and an fg or bg it leaves out is nil.
+// styleObject is the colors of a value's object form. An fg or bg it leaves
+// out is nil. The object's other keys are the attributes, which parseValue
+// reads by name, and a key neither names is ignored.
 type styleObject struct {
-	Fg            *string `json:"fg"`
-	Bg            *string `json:"bg"`
-	Bold          bool    `json:"bold"`
-	Italic        bool    `json:"italic"`
-	Underline     bool    `json:"underline"`
-	Strikethrough bool    `json:"strikethrough"`
-	Dim           bool    `json:"dim"`
+	Fg *string `json:"fg"`
+	Bg *string `json:"bg"`
 }
 
 func parse(data []byte) (map[string]Style, error) {
@@ -199,23 +195,26 @@ func parseValue(raw json.RawMessage) (Style, error) {
 		fg, err := parseColor(color)
 		return Style{Fg: fg}, err
 	}
+	notAValue := fmt.Errorf("%s is neither a color nor a style object", raw)
 	var obj styleObject
-	if err := json.Unmarshal(raw, &obj); err != nil {
-		return Style{}, fmt.Errorf("%s is neither a color nor a style object", raw)
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &obj) != nil || json.Unmarshal(raw, &keys) != nil {
+		return Style{}, notAValue
 	}
-	fg, err := optionalColor(obj.Fg)
-	if err != nil {
+	var style Style
+	for _, attr := range attributes {
+		if value, ok := keys[attr.name]; ok && json.Unmarshal(value, attr.field(&style)) != nil {
+			return Style{}, notAValue
+		}
+	}
+	var err error
+	if style.Fg, err = optionalColor(obj.Fg); err != nil {
 		return Style{}, fmt.Errorf("fg: %w", err)
 	}
-	bg, err := optionalColor(obj.Bg)
-	if err != nil {
+	if style.Bg, err = optionalColor(obj.Bg); err != nil {
 		return Style{}, fmt.Errorf("bg: %w", err)
 	}
-	return Style{
-		Fg: fg, Bg: bg,
-		Bold: obj.Bold, Italic: obj.Italic, Underline: obj.Underline,
-		Strikethrough: obj.Strikethrough, Dim: obj.Dim,
-	}, nil
+	return style, nil
 }
 
 // optionalColor reads an fg or bg, which is unset when the object leaves it out.
