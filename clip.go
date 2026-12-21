@@ -26,6 +26,22 @@ func Columns() int {
 	return DefaultColumns
 }
 
+// askTerminalColumns asks a terminal how wide it is, on a platform that has a
+// way to. columns_unix.go sets it, and its build constraint is the one list of
+// those platforms. Everywhere else it stays nil: windows, plan9, js and wasip1,
+// and the unixes whose syscall package has no SYS_IOCTL, which are solaris,
+// illumos and aix. A width from $COLUMNS or the default is enough there,
+// because $COLUMNS is the override a caller sets anyway.
+var askTerminalColumns func(*os.File) int
+
+// terminalColumns is file's terminal width, or 0 where nothing can say.
+func terminalColumns(file *os.File) int {
+	if askTerminalColumns == nil {
+		return 0
+	}
+	return askTerminalColumns(file)
+}
+
 // Clip shortens text to fit the terminal alongside used other columns.
 //
 // Callers pass the length of the uncolored surrounding text and color the
