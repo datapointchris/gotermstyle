@@ -38,20 +38,40 @@ const Bar = "━━━━━━━━━━━━━━━━━━━━━━�
 // sectionUnderline is how much wider a section's rule is than its title.
 const sectionUnderline = 15
 
+// sectionRole is how a section that recurs across tools draws: the code its
+// heading's rule renders in, and the code each row's name renders in.
+type sectionRole struct {
+	heading string
+	row     string
+}
+
+// rowName is the code a row's name renders in under any heading whose role
+// does not say otherwise, a tool's own headings included.
+const rowName = CodeCyan
+
 // fixedSections are the roles that recur in nearly every tool. They hold one
 // color regardless of position, because a color is only learnable across
-// tools if it never shifts.
-var fixedSections = map[string]string{
-	"commands":              CodeCyan,
-	"verbs":                 CodeCyan,
-	"suites":                CodeCyan,
-	"groups":                CodeCyan,
-	"phases":                CodeCyan,
-	"options":               CodeMagenta,
-	"flags":                 CodeMagenta,
-	"arguments":             CodeMagenta,
-	"environment variables": CodeMagenta,
-	"examples":              CodeYellow,
+// tools if it never shifts. An example is a command you would type, so its
+// rows read in the command color rather than the name color a listing uses.
+var fixedSections = map[string]sectionRole{
+	"commands":              {heading: CodeCyan, row: rowName},
+	"verbs":                 {heading: CodeCyan, row: rowName},
+	"suites":                {heading: CodeCyan, row: rowName},
+	"groups":                {heading: CodeCyan, row: rowName},
+	"phases":                {heading: CodeCyan, row: rowName},
+	"options":               {heading: CodeMagenta, row: rowName},
+	"flags":                 {heading: CodeMagenta, row: rowName},
+	"arguments":             {heading: CodeMagenta, row: rowName},
+	"environment variables": {heading: CodeMagenta, row: rowName},
+	"examples":              {heading: CodeYellow, row: CodeCommand},
+}
+
+// fixedSection is the role a heading names, if it names one. Matching is
+// case-insensitive because a heading is written for a reader rather than for
+// this lookup.
+func fixedSection(title string) (sectionRole, bool) {
+	role, ok := fixedSections[strings.ToLower(title)]
+	return role, ok
 }
 
 // rotatingSections color the headings a tool invents for itself. They rotate
@@ -60,16 +80,23 @@ var fixedSections = map[string]string{
 var rotatingSections = []string{CodeGreen, CodeBlue, CodeWhite}
 
 // SectionColor is the code a section heading renders in, by name first and by
-// position second. Matching is case-insensitive because a heading is written
-// for a reader rather than for this lookup.
+// position second.
 func SectionColor(title string, index int) string {
-	if code, ok := fixedSections[strings.ToLower(title)]; ok {
-		return code
+	if role, ok := fixedSection(title); ok {
+		return role.heading
 	}
 	if index < 0 {
 		index = -index
 	}
 	return rotatingSections[index%len(rotatingSections)]
+}
+
+// rowColor is the code a row's name renders in under the heading title.
+func rowColor(title string) string {
+	if role, ok := fixedSection(title); ok {
+		return role.row
+	}
+	return rowName
 }
 
 // Palette decides whether the codes above are emitted. Resolve it once, against

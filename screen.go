@@ -134,12 +134,7 @@ func (s *Screen) flush() {
 	if len(s.pending) == 0 {
 		return
 	}
-	// An example is a command you would type, so it reads in the command color
-	// rather than the name color a listing uses.
-	code := CodeCyan
-	if strings.EqualFold(s.section, "examples") {
-		code = CodeCommand
-	}
+	code := rowColor(s.section)
 
 	width := 0
 	for _, r := range s.pending {
