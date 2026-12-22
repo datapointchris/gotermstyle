@@ -285,9 +285,9 @@ editor validates and completes a file against it through `$schema`.
   field, never in place of an old one. A change no older program could read is
   a new file beside `current.json`, with a schema of its own. A generator writes
   both, so a program built for v1 keeps its colors.
-- **`DefaultPath` is `$TUI_THEME_FILE` when set**, else
+- **`DefaultPath` is `$THEME_TUI_FILE` when set**, else
   `$XDG_CONFIG_HOME/tui-theme/current.json`, else
-  `~/.config/tui-theme/current.json`. `TUI_THEME_FILE` points every program at
+  `~/.config/tui-theme/current.json`. `THEME_TUI_FILE` points every program at
   another file at once, such as a theme under test.
 - **`Load` always returns a theme to draw.** On an error it is the built-in
   default, so a program starting up draws the terminal's 16 colors and reports

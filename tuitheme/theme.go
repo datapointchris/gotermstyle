@@ -15,7 +15,7 @@
 // default. The default is written in palette slots, so a program with no theme
 // file draws in the terminal's own 16 colors.
 //
-// Every program finds the same file through DefaultPath. TUI_THEME_FILE points
+// Every program finds the same file through DefaultPath. THEME_TUI_FILE points
 // them all at another one, such as a theme under test.
 //
 // Load a theme once, paint each role through a gotermstyle.Palette, and load it
@@ -75,9 +75,9 @@ func Default() *Theme {
 }
 
 // PathEnv names the variable that points every program at another theme file.
-const PathEnv = "TUI_THEME_FILE"
+const PathEnv = "THEME_TUI_FILE"
 
-// DefaultPath is the theme file a program loads: $TUI_THEME_FILE when set, else
+// DefaultPath is the theme file a program loads: $THEME_TUI_FILE when set, else
 // $XDG_CONFIG_HOME/tui-theme/current.json, else ~/.config/tui-theme/current.json.
 // A theme generator installs the current theme at the XDG path. A relative
 // XDG_CONFIG_HOME is ignored, as the XDG spec asks.
