@@ -275,15 +275,13 @@ func TestUsageLabelsEveryLineAndAlignsTheRest(t *testing.T) {
 	}
 }
 
-func TestATaglineIsOptional(t *testing.T) {
-	lines := render(t, func(s *Screen) { s.HelpHeader("tool", "") })
-	for _, line := range lines {
-		if plain(line) == "" {
-			continue
-		}
-		if !strings.Contains(plain(line), "tool") && !strings.Contains(line, "━") {
-			t.Errorf("unexpected line with no tagline: %q", plain(line))
-		}
+func TestAnEmptyTaglineEndsTheHelpHeaderAtItsSecondBar(t *testing.T) {
+	// The raw buffer is compared whole, so a stray line after the second bar
+	// fails here rather than being trimmed away before the comparison.
+	var b bytes.Buffer
+	NewWith(&b, NewPalette(false)).HelpHeader("tool", "")
+	if want := "\n" + Bar + "\n tool\n" + Bar + "\n"; b.String() != want {
+		t.Errorf("HelpHeader wrote %q, want %q", b.String(), want)
 	}
 }
 
