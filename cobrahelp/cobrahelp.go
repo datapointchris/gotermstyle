@@ -171,14 +171,21 @@ func typeable(cmd *cobra.Command) []*cobra.Command {
 	return children
 }
 
+// isNamespace reports whether cmd has children a caller can run. Such a
+// command is a namespace even when it runs itself, and every screen draws it
+// as one.
+func isNamespace(cmd *cobra.Command) bool {
+	return len(typeable(cmd)) > 0
+}
+
 // leafRows is every leaf at or beneath cmds, each spelled from the word after
-// screen's command down to the leaf, arguments included. A command with
-// children gets no row of its own, even when it runs.
+// screen's command down to the leaf, arguments included. A namespace gets no
+// row of its own.
 func leafRows(screen *cobra.Command, cmds []*cobra.Command) []row {
 	var rows []row
 	for _, cmd := range cmds {
-		if children := typeable(cmd); len(children) > 0 {
-			rows = append(rows, leafRows(screen, children)...)
+		if isNamespace(cmd) {
+			rows = append(rows, leafRows(screen, typeable(cmd))...)
 			continue
 		}
 		line := strings.TrimPrefix(cmd.Parent().CommandPath()+" "+cmd.Use, screen.CommandPath()+" ")
@@ -193,7 +200,7 @@ func namespaceRows(cmds []*cobra.Command) []row {
 	var rows []row
 	for _, cmd := range cmds {
 		line := cmd.Use
-		if len(typeable(cmd)) > 0 {
+		if isNamespace(cmd) {
 			line = cmd.Name() + " <command>"
 		}
 		rows = append(rows, row{line: line, short: cmd.Short})
